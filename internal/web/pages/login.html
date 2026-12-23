@@ -1,0 +1,10 @@
+{{define "main"}}
+<h1>Gate Pass</h1>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<div class="two">
+<form class="card" method="post" action="/login"><h2>Organiser</h2>
+<label>Password <input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<form class="card" method="post" action="/login"><h2>Door staff</h2>
+<label>Door code <input name="door_code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><button>Open the door page</button></form>
+</div>
+{{end}}

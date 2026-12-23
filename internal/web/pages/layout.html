@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Gate Pass</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="{{block "class" .}}{{end}}">
+{{if .Signed}}<header><a class="brand" href="/">Gate Pass</a><form method="post" action="/logout"><button class="link">Sign out</button></form></header>{{end}}
+<main>{{block "main" .}}{{end}}</main>
+</body>
+</html>

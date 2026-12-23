@@ -1,0 +1,12 @@
+{{define "class"}}plain{{end}}
+{{define "main"}}
+<article class="ticket {{.Ticket.Status}}">
+<h1>{{.Event.Name}}</h1>
+<p>{{day .Event.Starts}}<br>{{.Event.Venue}}</p>
+{{if eq .Ticket.Status "voided"}}<p class="error">This ticket has been cancelled.</p>{{else}}
+<img src="/t/{{code .Ticket.ID}}/qr.png" width="240" height="240" alt="QR code to scan at the door">
+<p class="code">{{spaced .Ticket.ID}}</p>{{end}}
+<dl><div><dt>Name</dt><dd>{{.Ticket.Holder}}</dd></div><div><dt>Type</dt><dd>{{.Ticket.Kind}}</dd></div><div><dt>Ticket</dt><dd>{{.Ticket.Number}}</dd></div></dl>
+{{if eq .Ticket.Status "in"}}<p>Used at {{clock .Ticket.CheckedIn}}.</p>{{else if eq .Ticket.Status "issued"}}<p><small>Lets one person in, once. Don't post a picture of it: whoever scans it first gets in.</small></p>{{end}}
+</article>
+{{end}}

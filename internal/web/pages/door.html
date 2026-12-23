@@ -1,0 +1,14 @@
+{{define "class"}}door{{end}}
+{{define "main"}}
+<h1>{{.Event.Name}}</h1>
+<p><strong id="in">{{.Event.CheckedIn}}</strong> of <span id="issued">{{.Event.Issued}}</span> in</p>
+<div id="verdict" role="status" aria-live="assertive" class="idle"><h2>Ready</h2><p>Scan a ticket.</p></div>
+<video id="camera" playsinline muted hidden></video>
+<form id="scan" action="/door/{{.Event.ID}}/check">
+<label>Ticket code <input id="code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus></label>
+<label>Gate <input id="gate" name="gate" maxlength="30" value="Main"></label>
+<button>Check</button> <button type="button" id="start" class="quiet" hidden>Scan with the camera</button>
+</form>
+<p id="hint"><small>A USB or Bluetooth scanner works too: click in the code box and scan.</small></p>
+<script src="/door.js"></script>
+{{end}}

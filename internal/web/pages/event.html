@@ -1,0 +1,16 @@
+{{define "main"}}
+<h1>{{.Event.Name}}</h1>
+<p>{{day .Event.Starts}} at {{.Event.Venue}}</p>
+<dl class="stats"><div><dt>Issued</dt><dd>{{.Event.Issued}}</dd></div><div><dt>Places left</dt><dd>{{.Event.Left}}</dd></div><div><dt>Checked in</dt><dd>{{.Event.CheckedIn}}</dd></div><div><dt>Door code</dt><dd><code>{{.Event.DoorCode}}</code></dd></div></dl>
+<p class="actions"><a class="button" href="/door/{{.Event.ID}}">Open the door page</a> <a class="button quiet" href="/events/{{.Event.ID}}/report">Attendance</a> <a class="button quiet" href="/events/{{.Event.ID}}/tickets.csv">Download tickets (CSV)</a></p>
+<form class="card" method="post" action="/events/{{.Event.ID}}/tickets"><h2>Issue tickets</h2>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<label>One person per line. Add a ticket type after a comma if you like.
+<textarea name="people" rows="4" required placeholder="Achieng Otieno, VIP&#10;Brian Mwangi">{{index .Form "people"}}</textarea></label><button>Issue tickets</button></form>
+{{if .Tickets}}<h2 id="tickets">Tickets</h2>
+<div class="scroll"><table><thead><tr><th class="n">No.</th><th>Name</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>
+{{$e := .Event.ID}}{{range .Tickets}}<tr class="{{.Status}}"><td class="n">{{.Number}}</td><td><a href="/t/{{code .ID}}">{{.Holder}}</a></td><td>{{.Kind}}</td>
+<td>{{if eq .Status "in"}}In at {{clock .CheckedIn}}, {{.Gate}}{{else if eq .Status "voided"}}Voided{{else}}Not here yet{{end}}</td>
+<td>{{if eq .Status "issued"}}<form method="post" action="/events/{{$e}}/void"><input type="hidden" name="ticket" value="{{.ID}}"><button class="link" aria-label="Void ticket {{.Number}}">Void</button></form>{{end}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+{{end}}

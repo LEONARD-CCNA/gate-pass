@@ -1,0 +1,12 @@
+{{define "main"}}
+<p><a href="/events/{{.Event.ID}}">{{.Event.Name}}</a></p>
+<h1>Attendance</h1>
+<p class="big">{{.Event.CheckedIn}} of {{.Event.Issued}} came, {{pct .Event.CheckedIn .Event.Issued}}%</p>
+{{if .Report.Arrivals}}<h2>Arrivals every 15 minutes</h2>
+<table class="bars"><tbody>{{$peak := .Peak}}{{range .Report.Arrivals}}<tr><th scope="row">{{.Label}}</th><td><span style="width:{{pct .In $peak}}%"></span></td><td class="n">{{.In}}</td></tr>{{end}}</tbody></table>{{end}}
+<div class="two">
+<section><h2>By type</h2><table><tbody>{{range .Report.ByKind}}<tr><th scope="row">{{.Label}}</th><td class="n">{{.In}} of {{.Total}}</td></tr>{{else}}<tr><td>No tickets yet.</td></tr>{{end}}</tbody></table></section>
+<section><h2>By gate</h2><table><tbody>{{range .Report.ByGate}}<tr><th scope="row">{{.Label}}</th><td class="n">{{.In}}</td></tr>{{else}}<tr><td>Nobody has come in yet.</td></tr>{{end}}</tbody></table></section>
+</div>
+{{if .Report.Refused}}<h2>Turned away</h2><table><tbody>{{range .Report.Refused}}<tr><th scope="row">{{if eq .Label "already"}}Ticket already used{{else if eq .Label "voided"}}Voided ticket{{else if eq .Label "wrong-event"}}Ticket for another event{{else}}Not a ticket{{end}}</th><td class="n">{{.In}}</td></tr>{{end}}</tbody></table>{{end}}
+{{end}}

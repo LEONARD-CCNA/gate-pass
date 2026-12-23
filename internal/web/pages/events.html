@@ -1,0 +1,14 @@
+{{define "main"}}
+<h1>Events</h1>
+{{if .Events}}<div class="scroll"><table><thead><tr><th>Event</th><th>When</th><th class="n">Issued</th><th class="n">Checked in</th></tr></thead><tbody>
+{{range .Events}}<tr><td><a href="/events/{{.ID}}">{{.Name}}</a><br><small>{{.Venue}}</small></td><td>{{day .Starts}}</td><td class="n">{{.Issued}} of {{.Capacity}}</td><td class="n">{{.CheckedIn}}</td></tr>{{end}}
+</tbody></table></div>{{else}}<p>No events yet. Add the first one below.</p>{{end}}
+<form class="card" method="post" action="/events"><h2>Add an event</h2>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<div class="grid">
+<label>Name <input name="name" maxlength="100" required value="{{index .Form "name"}}"></label>
+<label>Venue <input name="venue" maxlength="100" required value="{{index .Form "venue"}}"></label>
+<label>Starts <input type="datetime-local" name="starts" required value="{{index .Form "starts"}}"></label>
+<label>Capacity <input type="number" name="capacity" min="1" max="100000" required value="{{index .Form "capacity"}}"></label>
+</div><button>Add event</button></form>
+{{end}}

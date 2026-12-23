@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Formatting and vet
+        run: test -z "$(gofmt -l .)" && go vet ./...
+      - name: Tests with the race detector
+        run: go test -race ./...
+      - name: Issue a ticket, read its QR image with a separate scanner, and check it in
+        run: |
+          sudo apt-get install -y --no-install-recommends zbar-tools > /dev/null
+          go build -o gatepass ./cmd/gatepass
+          GATEPASS_PASSWORD=correct-horse ./gatepass & sleep 2
+          site=http://127.0.0.1:8070
+          ask() { curl -sfL -c jar -b jar "$@"; }
+          ask -o /dev/null -d password=correct-horse $site/login
+          ask -o /dev/null -d 'name=Gala&venue=KICC&starts=2030-01-01T19:00&capacity=5' $site/events
+          ticket=$(ask -d 'people=Achieng' $site/events/1/tickets | grep -o '/t/GP1[A-Z0-9]*' | head -1)
+          curl -sf -o qr.png $site$ticket/qr.png
+          code=$(zbarimg --raw -q qr.png)
+          echo "scanned: $code"
+          test "/t/$code" = "$ticket"
+          ask -d "code=$code&gate=North" $site/door/1/check | tee first.json
+          ask -d "code=$code&gate=South" $site/door/1/check | tee second.json
+          grep -q '"result":"welcome"' first.json
+          grep -q '"result":"already"' second.json
